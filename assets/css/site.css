@@ -1,0 +1,287 @@
+/* ============================================================
+   carved.irw — Irwine Wairiuko
+   Bone / Ink / Blood red / Acid.  Anton · Bodoni Moda · DM Mono.
+   Rules: no rounded corners. No shadows on photographs.
+          Acid appears exactly twice: the ticker, and the Upcoming tag.
+   ============================================================ */
+
+:root{
+  --bone:#EDEBE6;
+  --ink:#121110;
+  --red:#E8321E;
+  --acid:#CFFF2E;
+
+  --display:'Anton',Impact,'Arial Narrow',sans-serif;
+  --serif:'Bodoni Moda',Didot,'Times New Roman',serif;
+  --mono:'DM Mono',ui-monospace,'Courier New',monospace;
+
+  --pad:clamp(16px,3.4vw,56px);
+  --gut:clamp(14px,2vw,28px);
+
+  /* set from JS, in px, measured off the sticky stage — never vh/vw */
+  --fx:0px; --fy:0px; --fw:0px; --fh:0px;   /* portrait frame */
+  --ih:0px; --iy:0px;                        /* image height + crop offset */
+  --bw:0px; --bh:0px;                        /* red band */
+  --stage:800px;                             /* stage height */
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bone); color:var(--ink);
+  font-family:var(--mono); font-size:15px; line-height:1.5;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%; border-radius:0}
+a{color:inherit; text-decoration:none}
+h1,h2,p,dl,dd,ul{margin:0; padding:0}
+ul{list-style:none}
+
+.skip{position:fixed; left:-9999px; top:0; z-index:99; background:var(--ink); color:var(--bone); padding:10px 16px; font-family:var(--mono)}
+.skip:focus{left:0}
+:focus-visible{outline:2px solid var(--red); outline-offset:3px}
+
+/* ---------- shared bits ---------- */
+.lbl,.rule,.p__credits dt,.tag,.archive__note,.contact__foot,.nav__links,.strip__cap{
+  font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+}
+.rule{
+  display:flex; gap:var(--gut); align-items:baseline;
+  border-top:1px solid currentColor; padding:10px 0 0;
+  margin:0 var(--pad) clamp(28px,5vw,64px);
+  opacity:.75;
+}
+.rule span:first-child{min-width:3.2em}
+.rule--bone{color:var(--bone)}
+
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none} }
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed; inset:0 0 auto 0; z-index:20;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px var(--pad);
+  color:var(--ink);
+  transition:transform .4s ease, color .3s ease;
+}
+/* The nav crosses bone, ink, red and acid. It takes its colour from
+   whatever is under it rather than blending, so no fifth colour appears. */
+.nav--light{color:var(--bone)}
+.nav--hide{transform:translateY(-110%)}
+.nav__mark{font-family:var(--display); font-size:17px; letter-spacing:.02em; text-transform:lowercase}
+.nav__dot{color:var(--red)}
+.nav__links{display:flex; gap:clamp(14px,2vw,30px)}
+.nav__links a{position:relative}
+.nav__links a::after{content:""; position:absolute; left:0; right:100%; bottom:-4px; height:1px; background:currentColor; transition:right .35s cubic-bezier(.2,.7,.2,1)}
+.nav__links a:hover::after{right:0}
+
+/* ============================================================
+   HERO — one value, p, from 0 to 1 over 1.5 screen heights.
+   Every box below is positioned in px computed from the stage.
+   ============================================================ */
+.hero{height:250svh; position:relative}
+.hero__sticky{position:sticky; top:0; height:100svh; overflow:hidden}
+.stage{position:absolute; inset:0}
+
+.stage__band{
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
+  width:var(--bw); height:var(--bh);
+  background:var(--red);
+  overflow:hidden;              /* the growing edge is what reveals the name */
+  will-change:width,height;
+}
+
+.stage__frame{
+  position:absolute;
+  left:var(--fx); top:var(--fy);
+  width:var(--fw); height:var(--fh);
+  overflow:hidden;
+  will-change:left,top,width,height;
+}
+.stage__frame img{
+  position:absolute; left:50%; top:var(--iy);
+  height:var(--ih); width:auto; max-width:none;
+  transform:translateX(-50%);
+}
+
+/* Positioned in the band's coordinate space but measured off the stage,
+   so it holds still while the band sweeps across and uncovers it.
+   Bone on red — large display takes bone, per the house rules. */
+.stage__name{
+  position:absolute; left:var(--nl); top:50%;
+  width:var(--nw); margin:0;
+  transform:translate(var(--nx),-50%);
+  opacity:var(--no,0);
+  font-family:var(--display); font-weight:400;
+  font-size:var(--nfs, calc(var(--stage) * .176)); line-height:.86;
+  letter-spacing:-.01em; text-transform:uppercase;
+  color:var(--bone);
+  pointer-events:none;
+}
+.stage__name span{display:block}
+.stage__name span:last-child{padding-left:.14em}
+
+.stage__role{
+  position:absolute; left:var(--pad); bottom:calc(var(--pad) + 14px);
+  display:flex; flex-direction:column; gap:3px;
+  font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+  opacity:var(--ro,1);
+}
+
+.scrollcue{
+  position:absolute; left:50%; bottom:calc(var(--pad) + 14px); transform:translateX(-50%);
+  display:flex; align-items:center; gap:9px;
+  font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+  opacity:var(--ro,1);
+}
+.scrollcue i{display:block; width:46px; height:1px; background:currentColor; transform-origin:left; animation:cue 2.2s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes cue{0%{transform:scaleX(0)}50%{transform:scaleX(1)}100%{transform:scaleX(0); transform-origin:right}}
+
+/* ============================================================
+   STATEMENT
+   ============================================================ */
+.statement{padding:clamp(70px,11vw,160px) 0 clamp(50px,8vw,110px)}
+.statement__line{
+  font-family:var(--display); text-transform:uppercase;
+  font-size:clamp(34px,7.1vw,104px); line-height:.95; letter-spacing:-.012em;
+  padding:0 var(--pad); max-width:17ch;
+}
+.statement__line em{font-family:var(--serif); font-style:italic; font-weight:400; text-transform:lowercase; letter-spacing:-.01em}
+.statement__cols{
+  display:grid; grid-template-columns:1.25fr 1fr; gap:var(--gut);
+  padding:clamp(34px,5vw,72px) var(--pad) 0;
+}
+.statement__body{font-size:15px; line-height:1.62; max-width:46ch}
+.brands li{border-top:1px solid rgba(18,17,16,.22); padding:11px 0; display:flex; flex-direction:column; gap:3px}
+.brands b{font-family:var(--display); font-weight:400; font-size:19px; text-transform:uppercase; letter-spacing:.01em}
+.brands span{font-size:11px; letter-spacing:.06em; opacity:.6}
+
+/* ============================================================
+   WORK — sized differently on purpose. Not a grid.
+   ============================================================ */
+.work{padding-bottom:clamp(40px,7vw,96px)}
+.p{margin-bottom:clamp(74px,11vw,170px)}
+.p__media{position:relative; display:block; overflow:hidden; background:#ddd9d2}
+.p__media img{width:100%; height:100%; object-fit:cover}
+.wash{position:absolute; inset:0; background:var(--red); mix-blend-mode:multiply; opacity:0; transition:opacity .45s ease; pointer-events:none}
+.p__media:hover .wash,.p__media:focus-visible .wash{opacity:1}
+
+.p__num{
+  display:block; font-family:var(--display); font-size:clamp(40px,5.6vw,78px); line-height:1;
+  color:transparent; -webkit-text-stroke:1.4px currentColor; margin-bottom:.14em;
+}
+.p__title{
+  font-family:var(--display); font-weight:400; text-transform:uppercase;
+  font-size:clamp(38px,6.4vw,92px); line-height:.9; letter-spacing:-.012em;
+}
+.p__title em{font-family:var(--serif); font-style:italic; text-transform:none; letter-spacing:-.01em; font-size:.82em}
+.apos{font-family:var(--serif); font-style:italic}
+.p__credits{display:flex; flex-wrap:wrap; gap:4px clamp(18px,2.4vw,40px); margin-top:clamp(16px,2vw,26px)}
+.p__credits dt{opacity:.55; margin-bottom:5px}
+.p__credits dd{margin:0; font-size:12px; letter-spacing:.03em}
+.p__line{margin-top:14px; font-size:13px; line-height:1.55; opacity:.72; max-width:34ch}
+
+/* 01 — full bleed, 78vh */
+.p01 .p__media{height:78svh; min-height:380px}
+.p01 .p__meta{display:grid; grid-template-columns:auto 1fr; column-gap:var(--gut); align-items:end; padding:22px var(--pad) 0}
+.p01 .p__num{margin:0}
+.p01 .p__line{grid-column:2; max-width:40ch}
+
+/* 02 — small, shoved to the right margin */
+.p02{display:grid; grid-template-columns:1fr 46%; gap:var(--gut); padding:0 var(--pad); align-items:end}
+.p02 .p__media{height:60svh; min-height:320px}
+.p02 .p__meta{padding-bottom:6px}
+
+/* 03 — ink block, image left, text right */
+.p03{
+  display:grid; grid-template-columns:54% 1fr; gap:clamp(20px,4vw,66px);
+  background:var(--ink); color:var(--bone);
+  padding:clamp(26px,4vw,64px) var(--pad); align-items:center;
+}
+.p03 .p__media{height:66svh; min-height:340px}
+.p03 .p__line{opacity:.66}
+
+/* 04 — asymmetric, acid tag */
+.p04{display:grid; grid-template-columns:1fr 1fr; gap:var(--gut); padding:0 var(--pad); align-items:start}
+.p04 .p__meta{padding-top:clamp(28px,6vw,110px)}
+.p04 .p__media{height:84svh; min-height:400px; transform:translateY(clamp(-70px,-5vw,0px))}
+.tag{
+  position:absolute; left:0; top:0; z-index:2;
+  background:var(--acid); color:var(--ink);
+  padding:7px 12px 6px;
+}
+
+/* ============================================================
+   TICKER — acid, use 1 of 2
+   ============================================================ */
+.ticker{background:var(--acid); color:var(--ink); overflow:hidden; padding:11px 0; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink)}
+.ticker__track{display:flex; width:max-content; white-space:nowrap; animation:slide 34s linear infinite;
+  font-family:var(--display); text-transform:uppercase; font-size:clamp(19px,2.5vw,34px); letter-spacing:.01em}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){ .ticker__track{animation:none} }
+
+/* ============================================================
+   ARCHIVE — red, horizontal, draggable
+   ============================================================ */
+.archive{background:var(--red); color:var(--bone); padding:clamp(48px,7vw,104px) 0 clamp(54px,8vw,120px)}
+.archive__head{display:flex; justify-content:space-between; align-items:baseline; padding-right:var(--pad)}
+.archive__head .rule{flex:1}
+.archive__note{opacity:.8}
+.archive__note i{font-style:normal; display:inline-block; animation:nudge 1.9s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+.strip{overflow-x:auto; overflow-y:hidden; cursor:grab; scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.strip.drag{cursor:grabbing}
+.strip.drag *{pointer-events:none}
+.strip__track{display:flex; align-items:center; gap:clamp(12px,1.6vw,26px); padding:0 var(--pad); width:max-content}
+.strip__track li{flex:0 0 auto}
+.strip__track img{height:var(--h); width:var(--w); object-fit:cover; background:#c9291a}
+.strip__cap{display:block; margin-top:9px; opacity:.72}
+
+/* ============================================================
+   CONTACT — ink
+   ============================================================ */
+.contact{background:var(--ink); color:var(--bone); padding:clamp(48px,7vw,104px) 0 clamp(26px,3vw,44px)}
+.contact__big{
+  font-family:var(--display); font-weight:400; text-transform:uppercase;
+  font-size:clamp(54px,13.6vw,210px); line-height:.84; letter-spacing:-.016em;
+  padding:0 var(--pad); margin-bottom:clamp(34px,5vw,78px);
+}
+.contact__grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gut); padding:0 var(--pad)}
+.contact__grid > div{display:flex; flex-direction:column; gap:7px; border-top:1px solid rgba(237,235,230,.3); padding-top:12px}
+.lbl{opacity:.5}
+.contact__link{font-family:var(--serif); font-style:italic; font-size:clamp(19px,2.3vw,31px); width:max-content; position:relative}
+.contact__link::after{content:""; position:absolute; left:0; right:100%; bottom:1px; height:1px; background:var(--red); transition:right .4s cubic-bezier(.2,.7,.2,1)}
+.contact__link:hover::after{right:0}
+.contact__foot{display:flex; gap:var(--gut); flex-wrap:wrap; padding:clamp(44px,6vw,90px) var(--pad) 0; font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase; opacity:.45}
+
+/* ============================================================
+   MOBILE PASS — flagged in the brief as the weakest part
+   ============================================================ */
+@media (max-width:860px){
+  .statement__cols{grid-template-columns:1fr; gap:clamp(26px,6vw,40px)}
+  .p02,.p04{grid-template-columns:1fr}
+  .p03{grid-template-columns:1fr}
+  .p04 .p__media{transform:none}
+  .p04 .p__meta{padding-top:0}
+  .p02 .p__meta{order:2}
+  .contact__grid{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  body{font-size:14px}
+  .nav__links{gap:14px}
+  .stage__name span:last-child{padding-left:0}
+  .stage__role{font-size:9px}
+  .scrollcue{left:auto; right:var(--pad); transform:none}
+  .scrollcue i{width:30px}
+  .p01 .p__meta{grid-template-columns:1fr; gap:10px}
+  .p01 .p__line{grid-column:1}
+  .p01 .p__media{height:62svh; min-height:300px}
+  .p02 .p__media,.p03 .p__media,.p04 .p__media{height:58svh; min-height:280px}
+  .p{margin-bottom:64px}
+  .rule{margin-bottom:26px}
+}
+@media (hover:none){ .wash{display:none} }
